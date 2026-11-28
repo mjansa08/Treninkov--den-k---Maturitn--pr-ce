@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="cs" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TREND — Tréninkový deník</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      if (window.location.protocol === 'file:') {
+        document.write('<link rel="stylesheet" href="./standalone/app.css?v=linear5" />');
+      }
+    </script>
+  </head>
+  <body class="bg-[var(--bg-app)] text-[var(--text-primary)] antialiased selection:bg-[var(--accent-soft-strong)] selection:text-[var(--text-primary)]">
+    <div id="root"></div>
+    <script>
+      if (window.location.protocol === 'file:') {
+        document.write('<script defer src="./standalone/app.js?v=linear5"><\/script>');
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

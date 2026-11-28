@@ -1,0 +1,426 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* ==========================================================================
+     SVĚTLÝ REŽIM — Teplá off-white (#F7F7F5) + čisté bílé bento karty
+     ========================================================================== */
+  --bg-app: #f7f7f5;
+  --bg-panel: #fcfcfa;
+  --bg-card: #ffffff;
+  --bg-header: rgba(252, 252, 250, 0.82);
+  --bg-elevated: #f0f0ed;
+  --bg-section-row: rgba(15, 18, 26, 0.03);
+  --bg-celkem: rgba(15, 18, 26, 0.028);
+  --bg-input: rgba(15, 18, 26, 0.035);
+  --bg-input-hover: rgba(15, 18, 26, 0.055);
+  --bg-hover: rgba(15, 18, 26, 0.045);
+
+  /* Text (WCAG AA+) */
+  --text-primary: #12141a;
+  --text-secondary: #525866;
+  --text-muted: #7b8190;
+  --text-placeholder: rgba(82, 88, 102, 0.42);
+  --text-zero: rgba(82, 88, 102, 0.24);
+
+  /* Okraje a jemné rámečky pro tabulku */
+  --border-subtle: rgba(0, 0, 0, 0.06);
+  --border-default: rgba(0, 0, 0, 0.1);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --border-table-grid: rgba(15, 18, 26, 0.06);
+  --border-cell-input: rgba(15, 18, 26, 0.075);
+  --bg-table-input: rgba(15, 18, 26, 0.02);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  /* Moderní Indigo-Violet akcent (OKLCH harmonizovaný) */
+  --accent: #5e50dc;
+  --accent-hover: #5042cc;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(94, 80, 220, 0.11);
+  --accent-soft-strong: rgba(94, 80, 220, 0.18);
+  --accent-column: rgba(94, 80, 220, 0.04);
+  --accent-border: rgba(94, 80, 220, 0.4);
+  --glow-active: 0 0 0 1px rgba(94, 80, 220, 0.38), 0 0 22px rgba(94, 80, 220, 0.11);
+  --glow-focus: 0 0 0 2px rgba(94, 80, 220, 0.36), 0 0 16px rgba(94, 80, 220, 0.1);
+  --bg-ambient: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(94, 80, 220, 0.045), transparent 70%);
+
+  /* Intenzitní zóny (VOL, I1–I6) — sjednocená sytost a kontrast pro světlý režim */
+  --zone-vol: #168072;
+  --zone-vol-bg: rgba(22, 128, 114, 0.12);
+  --zone-i1: #1d824c;
+  --zone-i1-bg: rgba(29, 130, 76, 0.12);
+  --zone-i2: #508019;
+  --zone-i2-bg: rgba(80, 128, 25, 0.12);
+  --zone-i3: #1b6dae;
+  --zone-i3-bg: rgba(27, 109, 174, 0.12);
+  --zone-i4: #a86c0c;
+  --zone-i4-bg: rgba(168, 108, 12, 0.13);
+  --zone-i5: #ba4a1b;
+  --zone-i5-bg: rgba(186, 74, 27, 0.12);
+  --zone-i5p: #b82943;
+  --zone-i5p-bg: rgba(184, 41, 67, 0.12);
+  --zone-i6: #8332ab;
+  --zone-i6-bg: rgba(131, 50, 171, 0.12);
+
+  /* Spacing (4/8px systém), zaoblení, typografie a pohyb */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-card: 15px;
+  --radius-pill: 9999px;
+  --font-sans: 'Geist', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ease-out-modern: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 160ms;
+}
+
+.dark {
+  /* ==========================================================================
+     TMAVÝ REŽIM — Hluboká modro-fialově laděná břidlice (#0B0C0F → #111318 → #171A21)
+     ========================================================================== */
+  --bg-app: #0b0c0f;
+  --bg-panel: #111318;
+  --bg-card: #171a21;
+  --bg-header: rgba(17, 19, 24, 0.76);
+  --bg-elevated: #1d212a;
+  --bg-section-row: rgba(255, 255, 255, 0.03);
+  --bg-celkem: rgba(255, 255, 255, 0.026);
+  --bg-input: rgba(255, 255, 255, 0.03);
+  --bg-input-hover: rgba(255, 255, 255, 0.05);
+  --bg-hover: rgba(255, 255, 255, 0.045);
+
+  /* Text (WCAG AA+) */
+  --text-primary: #eef0f6;
+  --text-secondary: #9ba1b0;
+  --text-muted: #6e7485;
+  --text-placeholder: rgba(155, 161, 176, 0.36);
+  --text-zero: rgba(238, 240, 246, 0.2);
+
+  /* Poloprůhledné okraje + zjemněné rámečky v pravé tabulce */
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --border-table-grid: rgba(255, 255, 255, 0.055);
+  --border-cell-input: rgba(255, 255, 255, 0.065);
+  --bg-table-input: rgba(255, 255, 255, 0.018);
+  --inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  /* Moderní Indigo-Violet akcent s jemným glow */
+  --accent: #7c6df2;
+  --accent-hover: #8d80f6;
+  --accent-fg: #ffffff;
+  --accent-soft: rgba(124, 109, 242, 0.14);
+  --accent-soft-strong: rgba(124, 109, 242, 0.22);
+  --accent-column: rgba(124, 109, 242, 0.045);
+  --accent-border: rgba(124, 109, 242, 0.4);
+  --glow-active: 0 0 0 1px rgba(124, 109, 242, 0.4), 0 0 24px rgba(124, 109, 242, 0.12);
+  --glow-focus: 0 0 0 2px rgba(124, 109, 242, 0.42), 0 0 18px rgba(124, 109, 242, 0.14);
+  --bg-ambient: radial-gradient(ellipse 80% 45% at 50% -10%, rgba(124, 109, 242, 0.052), transparent 70%);
+
+  /* Intenzitní zóny (VOL, I1–I6) — harmonická paleta se stejným jasem a sytostí */
+  --zone-vol: #3cc5b3;
+  --zone-vol-bg: rgba(60, 197, 179, 0.13);
+  --zone-i1: #44c47e;
+  --zone-i1-bg: rgba(68, 196, 126, 0.13);
+  --zone-i2: #87c445;
+  --zone-i2-bg: rgba(135, 196, 69, 0.13);
+  --zone-i3: #49a6eb;
+  --zone-i3-bg: rgba(73, 166, 235, 0.13);
+  --zone-i4: #e5a93c;
+  --zone-i4-bg: rgba(229, 169, 60, 0.13);
+  --zone-i5: #eb7947;
+  --zone-i5-bg: rgba(235, 121, 71, 0.13);
+  --zone-i5p: #e8566e;
+  --zone-i5p-bg: rgba(232, 86, 110, 0.13);
+  --zone-i6: #c06ae8;
+  --zone-i6-bg: rgba(192, 106, 232, 0.13);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-app);
+    background-image: var(--bg-ambient);
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    color: var(--text-primary);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Tenký 6px scrollbar s průhledným trackem */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(135, 142, 160, 0.25);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(135, 142, 160, 0.42);
+  }
+}
+
+/* Číselná pole bez šipek + tabular-nums */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Jemné přechody (160ms, bez škálování na hover) */
+button,
+input,
+textarea,
+select {
+  transition:
+    background-color var(--duration-fast) var(--ease-out-modern),
+    border-color var(--duration-fast) var(--ease-out-modern),
+    color var(--duration-fast) var(--ease-out-modern),
+    opacity var(--duration-fast) var(--ease-out-modern),
+    box-shadow var(--duration-fast) var(--ease-out-modern);
+}
+
+button:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: var(--glow-focus);
+}
+
+/* Bento panely a karty s jemným vnitřním highlightem nahoře */
+.bento-panel {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--inset-highlight);
+}
+
+.bento-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--inset-highlight);
+  transition:
+    border-color var(--duration-fast) var(--ease-out-modern),
+    box-shadow var(--duration-fast) var(--ease-out-modern),
+    background-color var(--duration-fast) var(--ease-out-modern);
+}
+
+.bento-card-active {
+  background-color: var(--bg-card);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--inset-highlight), var(--glow-active);
+}
+
+/* Vstupní pole v kartách: bez rámečku v klidu, 0.03 -> 0.05 hover, 2px glow focus */
+.trend-input {
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+.trend-input::placeholder {
+  color: var(--text-placeholder);
+}
+
+.trend-input:hover {
+  background-color: var(--bg-input-hover);
+}
+
+.trend-input:focus,
+.trend-input:focus-visible {
+  background-color: var(--bg-card);
+  border-color: var(--accent-border);
+  outline: none;
+  box-shadow: var(--glow-focus);
+}
+
+/* Sekční nadpis: 11px, uppercase, letter-spacing 0.08em, tlumená barva */
+.trend-section-label {
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* Pill odznaky intenzitních zón (12–15% průhledné pozadí + barevný text) */
+.zone-pill-VOLNA {
+  background-color: var(--zone-vol-bg);
+  color: var(--zone-vol);
+}
+.zone-pill-I1 {
+  background-color: var(--zone-i1-bg);
+  color: var(--zone-i1);
+}
+.zone-pill-I2 {
+  background-color: var(--zone-i2-bg);
+  color: var(--zone-i2);
+}
+.zone-pill-I3 {
+  background-color: var(--zone-i3-bg);
+  color: var(--zone-i3);
+}
+.zone-pill-I4 {
+  background-color: var(--zone-i4-bg);
+  color: var(--zone-i4);
+}
+.zone-pill-I5 {
+  background-color: var(--zone-i5-bg);
+  color: var(--zone-i5);
+}
+.zone-pill-I5plus {
+  background-color: var(--zone-i5p-bg);
+  color: var(--zone-i5p);
+}
+.zone-pill-I6 {
+  background-color: var(--zone-i6-bg);
+  color: var(--zone-i6);
+}
+
+/* Plynulé rozbalování/sbalování a animace modálů */
+@keyframes trendFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-collapse-in {
+  animation: trendFadeSlideIn 160ms var(--ease-out-modern);
+}
+
+@keyframes trendBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes trendModalIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes trendPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-trend-backdrop {
+  animation: trendBackdropIn 150ms var(--ease-out-modern) forwards;
+}
+
+.animate-trend-modal {
+  animation: trendModalIn 160ms var(--ease-out-modern) forwards;
+}
+
+.animate-trend-popover {
+  transform-origin: top right;
+  animation: trendPopoverIn 150ms var(--ease-out-modern) forwards;
+}
+
+@keyframes trendDrawerIn {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-trend-drawer {
+  animation: trendDrawerIn 190ms var(--ease-out-modern) forwards;
+}
+
+@keyframes trendShake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+.animate-trend-shake {
+  animation: trendShake 240ms ease-in-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
+
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  main {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  section {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+}
