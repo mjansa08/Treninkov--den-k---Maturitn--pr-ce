@@ -54,7 +54,6 @@ import {
 import {
   createSampleTodayShootingBouts,
   getShootingSeedKey,
-  isBoutFilled,
   normalizeShootingBouts,
 } from './utils/shootingUtils';
 
@@ -100,43 +99,57 @@ interface DiaryOwnerState {
   sports: SportConfig[];
 }
 
-function ensureTodaySampleShooting(
+function isExactSampleShootingSet(bouts?: ShootingBout[]): boolean {
+  const normalized = normalizeShootingBouts(bouts);
+  const sample = createSampleTodayShootingBouts();
+  if (normalized.length !== sample.length) return false;
+  return normalized.every(
+    (b, i) =>
+      b.position === sample[i].position &&
+      (b.intensity || '') === (sample[i].intensity || '') &&
+      b.misses === sample[i].misses &&
+      b.clockPositions.trim() === sample[i].clockPositions.trim() &&
+      b.firstShotTime.trim() === sample[i].firstShotTime.trim()
+  );
+}
+
+/**
+ * Nový deník vždy začíná čistý bez předvyplněných ukázkových střeleb.
+ * Zároveň jednorázově vyčistí nedotčené automaticky vložené ukázkové střelby
+ * u uživatelů, kteří si aplikaci otevřeli dříve.
+ */
+function cleanupAutoSeededSampleShooting(
   ownerEmail: string | null,
-  daysMap: Record<string, DayRecord>,
-  sports: SportConfig[]
+  daysMap: Record<string, DayRecord>
 ): Record<string, DayRecord> {
   const seedKey = getShootingSeedKey(ownerEmail);
+  const cleanedKey = `${seedKey}::cleaned_v1`;
   try {
-    if (localStorage.getItem(seedKey) === '1') {
+    if (localStorage.getItem(cleanedKey) === '1') {
       return daysMap;
     }
-  } catch {}
-
-  const todayDate = new Date();
-  const todayIso = toIsoDate(todayDate);
-  const existing = daysMap[todayIso] || createCleanDayRecord(todayDate, sports);
-
-  const todayAlreadyHasShooting = normalizeShootingBouts(
-    existing.shootingBouts
-  ).some(isBoutFilled);
-  if (todayAlreadyHasShooting) {
-    try {
-      localStorage.setItem(seedKey, '1');
-    } catch {}
+    const wasAutoSeeded = localStorage.getItem(seedKey) === '1';
+    localStorage.setItem(cleanedKey, '1');
+    if (!wasAutoSeeded) {
+      return daysMap;
+    }
+    localStorage.removeItem(seedKey);
+  } catch {
     return daysMap;
   }
 
-  try {
-    localStorage.setItem(seedKey, '1');
-  } catch {}
-
-  return {
-    ...daysMap,
-    [todayIso]: {
-      ...existing,
-      shootingBouts: createSampleTodayShootingBouts(),
-    },
-  };
+  let changed = false;
+  const nextDaysMap: Record<string, DayRecord> = { ...daysMap };
+  for (const [iso, record] of Object.entries(daysMap)) {
+    if (isExactSampleShootingSet(record.shootingBouts)) {
+      nextDaysMap[iso] = {
+        ...record,
+        shootingBouts: [],
+      };
+      changed = true;
+    }
+  }
+  return changed ? nextDaysMap : daysMap;
 }
 
 export function App() {
@@ -224,7 +237,7 @@ export function App() {
     const loaded = loadDiaryForOwner(owner);
     return {
       ownerEmail: owner,
-      daysMap: ensureTodaySampleShooting(owner, loaded.daysMap, loaded.sports),
+      daysMap: cleanupAutoSeededSampleShooting(owner, loaded.daysMap),
       sports: loaded.sports,
     };
   });
@@ -255,10 +268,9 @@ export function App() {
       const loaded = loadDiaryForOwner(activeOwnerEmail);
       setDiaryState({
         ownerEmail: activeOwnerEmail,
-        daysMap: ensureTodaySampleShooting(
+        daysMap: cleanupAutoSeededSampleShooting(
           activeOwnerEmail,
-          loaded.daysMap,
-          loaded.sports
+          loaded.daysMap
         ),
         sports: loaded.sports,
       });
