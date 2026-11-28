@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build:standalone": "node node_modules/esbuild/bin/esbuild src/main.tsx --bundle --outfile=standalone/app.js --format=iife --jsx=automatic --minify --loader:.css=empty && node node_modules/tailwindcss/lib/cli.js -i src/index.css -o standalone/app.css --minify",
+    "build:web": "tsc -b && vite build",
+    "build:standalone": "esbuild src/main.tsx --bundle --outfile=standalone/app.js --format=iife --jsx=automatic --minify --loader:.css=empty && tailwindcss -i src/index.css -o standalone/app.css --minify",
     "build": "tsc -b && vite build && npm run build:standalone",
     "preview": "vite preview"
   },
