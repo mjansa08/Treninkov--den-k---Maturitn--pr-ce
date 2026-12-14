@@ -5,17 +5,24 @@ import {
   IntensityZoneId,
   SportConfig,
   SportId,
+  SsiZoneId,
+  VnCategoryId,
 } from '../../types/training';
 import {
   formatMinutesToHours,
+  getDayDryShootingTotal,
   getDaySportTotalMinutes,
+  getDaySsiTotal,
   getDayTotalLoadMinutes,
+  getDayVnTotal,
   getDayZoneTotalMinutes,
   getWeekSportTotalMinutes,
   getWeekSportZoneTotalMinutes,
   getWeekTotalLoadMinutes,
   getWeekZoneTotalMinutes,
   INTENSITY_ZONES,
+  SSI_ZONE_IDS,
+  VN_CATEGORIES,
 } from '../../config/trainingConfig';
 import { getZoneHrLabel } from '../../utils/authStorage';
 
@@ -41,6 +48,22 @@ interface WeeklyMatrixColumnProps {
     zoneId: IntensityZoneId,
     minutes: number
   ) => void;
+  onUpdateDryShooting: (
+    date: string,
+    field: 'proneMinutes' | 'standingMinutes',
+    minutes: number
+  ) => void;
+  onUpdateSsiZone: (
+    date: string,
+    zoneId: SsiZoneId,
+    minutes: number
+  ) => void;
+  onUpdateVnShots: (
+    date: string,
+    categoryId: VnCategoryId,
+    shots: number
+  ) => void;
+  onUpdateNtValue: (date: string, value: number) => void;
 }
 
 export const WeeklyMatrixColumn: React.FC<WeeklyMatrixColumnProps> = ({
@@ -52,9 +75,22 @@ export const WeeklyMatrixColumn: React.FC<WeeklyMatrixColumnProps> = ({
   onUpdateIndicator,
   onUpdateRegeneration,
   onUpdateSportZone,
+  onUpdateDryShooting,
+  onUpdateSsiZone,
+  onUpdateVnShots,
+  onUpdateNtValue,
 }) => {
-  const [collapsedSports, setCollapsedSports] = useState<Record<string, boolean>>({});
+  const [collapsedSports, setCollapsedSports] = useState<Record<string, boolean>>({
+    bike: true,
+    rollerski: true,
+    ski: true,
+    swim: true,
+    other: true,
+  });
   const [showLoadZones, setShowLoadZones] = useState(true);
+  const [showDryShooting, setShowDryShooting] = useState(true);
+  const [showSsi, setShowSsi] = useState(true);
+  const [showVn, setShowVn] = useState(true);
   const [tooltip, setTooltip] = useState<{
     title: string;
     description: string;
@@ -103,6 +139,24 @@ export const WeeklyMatrixColumn: React.FC<WeeklyMatrixColumnProps> = ({
   const totalPassiveRegen = days.reduce(
     (s, d) => s + (Number(d.regeneration.passiveMinutes) || 0),
     0
+  );
+
+  const totalDryProne = days.reduce(
+    (s, d) => s + (Number(d.dryShooting?.proneMinutes) || 0),
+    0
+  );
+  const totalDryStanding = days.reduce(
+    (s, d) => s + (Number(d.dryShooting?.standingMinutes) || 0),
+    0
+  );
+  const totalWeekDryMin = totalDryProne + totalDryStanding;
+
+  const totalWeekSsiMin = days.reduce((s, d) => s + getDaySsiTotal(d), 0);
+  const totalWeekVnShots = days.reduce((s, d) => s + getDayVnTotal(d), 0);
+  const totalWeekNt = days.reduce((s, d) => s + (Number(d.ntValue) || 0), 0);
+
+  const ssiZonesConfig = INTENSITY_ZONES.filter((z) =>
+    (SSI_ZONE_IDS as string[]).includes(z.id)
   );
 
   return (
@@ -644,7 +698,7 @@ export const WeeklyMatrixColumn: React.FC<WeeklyMatrixColumnProps> = ({
                       return (
                         <tr
                           key={`${sport.id}-${zone.id}`}
-                          className="border-b border-[var(--border-table-grid)] last:border-b-0 hover:bg-[var(--bg-hover)] animate-collapse-in"
+                          className="border-b border-[var(--border-table-grid)] hover:bg-[var(--bg-hover)] animate-collapse-in"
                         >
                           <td
                             onMouseEnter={(e) =>
@@ -709,6 +763,497 @@ export const WeeklyMatrixColumn: React.FC<WeeklyMatrixColumnProps> = ({
                 </React.Fragment>
               );
             })}
+
+            {/* SEKCE 5: SUCHÁ STŘELBA (LEŽKA / STOJKA) */}
+            <tr
+              onClick={() => setShowDryShooting((prev) => !prev)}
+              className="border-b border-[var(--border-table-grid)] bg-[var(--bg-section-row)] hover:bg-[var(--bg-hover)] cursor-pointer select-none"
+            >
+              <td
+                onMouseEnter={(e) =>
+                  showHoverTooltip(
+                    e,
+                    'Suchá střelba',
+                    'Suchý střelecký trénink bez ostrých nábojů rozdělený na ležku a stojku (v minutách).'
+                  )
+                }
+                onMouseLeave={hideHoverTooltip}
+                className="py-2 px-4 sticky left-0 z-10 bg-[var(--bg-panel)]"
+              >
+                <div className="flex items-center gap-2">
+                  <svg
+                    className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
+                      showDryShooting ? 'rotate-0' : '-rotate-90'
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                  <span className="trend-section-label !text-[var(--text-primary)] !font-semibold">
+                    Suchá střelba
+                  </span>
+                </div>
+              </td>
+              {days.map((d) => {
+                const dayDryMin = getDayDryShootingTotal(d);
+                const isSel = d.date === selectedDate;
+                return (
+                  <td
+                    key={`dry-head-${d.date}`}
+                    className={`py-2 px-1 text-center font-mono text-xs font-medium text-[var(--text-secondary)] border-l border-[var(--border-table-grid)] ${
+                      isSel ? 'bg-[var(--accent-column)]' : ''
+                    }`}
+                  >
+                    {dayDryMin > 0 ? `${dayDryMin}m` : ''}
+                  </td>
+                );
+              })}
+              <td className="py-2 px-4 text-right font-mono text-xs font-semibold border-l border-[var(--border-subtle)] bg-[var(--bg-celkem)] text-[var(--text-primary)]">
+                {totalWeekDryMin > 0 ? formatMinutesToHours(totalWeekDryMin) : ''}
+              </td>
+            </tr>
+
+            {showDryShooting && (
+              <>
+                <tr className="border-b border-[var(--border-table-grid)] hover:bg-[var(--bg-hover)] animate-collapse-in">
+                  <td
+                    onMouseEnter={(e) =>
+                      showHoverTooltip(
+                        e,
+                        'Suchá střelba — Ležka',
+                        'Nácvik polohy vleže, míření, práce s dechem a spouštění bez nábojů (min).'
+                      )
+                    }
+                    onMouseLeave={hideHoverTooltip}
+                    title="Suchá střelba vleže (min)"
+                    className="py-1.5 px-4 text-[13px] font-medium text-[var(--text-primary)] sticky left-0 z-10 bg-[var(--bg-panel)] cursor-help"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md w-10 text-center shrink-0 bg-[var(--bg-elevated)] text-[var(--text-primary)]">
+                        L
+                      </span>
+                      <span className="text-[13px] font-medium text-[var(--text-secondary)] whitespace-nowrap">
+                        Ležka
+                      </span>
+                    </div>
+                  </td>
+                  {days.map((d) => {
+                    const val = Number(d.dryShooting?.proneMinutes) || 0;
+                    const isSel = d.date === selectedDate;
+                    return (
+                      <td
+                        key={`dry-prone-${d.date}`}
+                        className={`p-0.5 text-center border-l border-[var(--border-table-grid)] ${
+                          isSel ? 'bg-[var(--accent-column)]' : ''
+                        }`}
+                      >
+                        <input
+                          type="number"
+                          min={0}
+                          value={val === 0 ? '' : val}
+                          onChange={(e) =>
+                            onUpdateDryShooting(
+                              d.date,
+                              'proneMinutes',
+                              Math.max(0, Number(e.target.value) || 0)
+                            )
+                          }
+                          className={`w-12 py-1 text-center font-mono text-[13px] rounded-md bg-transparent hover:bg-[var(--bg-input-hover)] focus:bg-[var(--bg-card)] focus:shadow-[var(--glow-focus)] focus:outline-none ${
+                            val > 0
+                              ? 'font-semibold text-[var(--text-primary)]'
+                              : 'font-normal text-[var(--text-primary)]'
+                          }`}
+                        />
+                      </td>
+                    );
+                  })}
+                  <td className="py-1.5 px-4 text-right font-mono text-xs font-semibold border-l border-[var(--border-subtle)] bg-[var(--bg-celkem)] text-[var(--text-primary)]">
+                    {totalDryProne > 0 ? `${totalDryProne}m` : ''}
+                  </td>
+                </tr>
+
+                <tr className="border-b border-[var(--border-table-grid)] hover:bg-[var(--bg-hover)] animate-collapse-in">
+                  <td
+                    onMouseEnter={(e) =>
+                      showHoverTooltip(
+                        e,
+                        'Suchá střelba — Stojka',
+                        'Nácvik stability vstoje, spouštění a rytmu střelby bez nábojů (min).'
+                      )
+                    }
+                    onMouseLeave={hideHoverTooltip}
+                    title="Suchá střelba vstoje (min)"
+                    className="py-1.5 px-4 text-[13px] font-medium text-[var(--text-primary)] sticky left-0 z-10 bg-[var(--bg-panel)] cursor-help"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md w-10 text-center shrink-0 bg-[var(--bg-elevated)] text-[var(--text-primary)]">
+                        S
+                      </span>
+                      <span className="text-[13px] font-medium text-[var(--text-secondary)] whitespace-nowrap">
+                        Stojka
+                      </span>
+                    </div>
+                  </td>
+                  {days.map((d) => {
+                    const val = Number(d.dryShooting?.standingMinutes) || 0;
+                    const isSel = d.date === selectedDate;
+                    return (
+                      <td
+                        key={`dry-stand-${d.date}`}
+                        className={`p-0.5 text-center border-l border-[var(--border-table-grid)] ${
+                          isSel ? 'bg-[var(--accent-column)]' : ''
+                        }`}
+                      >
+                        <input
+                          type="number"
+                          min={0}
+                          value={val === 0 ? '' : val}
+                          onChange={(e) =>
+                            onUpdateDryShooting(
+                              d.date,
+                              'standingMinutes',
+                              Math.max(0, Number(e.target.value) || 0)
+                            )
+                          }
+                          className={`w-12 py-1 text-center font-mono text-[13px] rounded-md bg-transparent hover:bg-[var(--bg-input-hover)] focus:bg-[var(--bg-card)] focus:shadow-[var(--glow-focus)] focus:outline-none ${
+                            val > 0
+                              ? 'font-semibold text-[var(--text-primary)]'
+                              : 'font-normal text-[var(--text-primary)]'
+                          }`}
+                        />
+                      </td>
+                    );
+                  })}
+                  <td className="py-1.5 px-4 text-right font-mono text-xs font-semibold border-l border-[var(--border-subtle)] bg-[var(--bg-celkem)] text-[var(--text-primary)]">
+                    {totalDryStanding > 0 ? `${totalDryStanding}m` : ''}
+                  </td>
+                </tr>
+              </>
+            )}
+
+            {/* SEKCE 6: SSI */}
+            <tr
+              onClick={() => setShowSsi((prev) => !prev)}
+              className="border-b border-[var(--border-table-grid)] bg-[var(--bg-section-row)] hover:bg-[var(--bg-hover)] cursor-pointer select-none"
+            >
+              <td
+                onMouseEnter={(e) =>
+                  showHoverTooltip(
+                    e,
+                    'SSI — Speciální síla',
+                    'Speciální silová příprava (soupaže, imitace, ercolina, specifické posilování) podle intenzit I1–I5 (min).'
+                  )
+                }
+                onMouseLeave={hideHoverTooltip}
+                className="py-2 px-4 sticky left-0 z-10 bg-[var(--bg-panel)]"
+              >
+                <div className="flex items-center gap-2">
+                  <svg
+                    className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
+                      showSsi ? 'rotate-0' : '-rotate-90'
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                  <span className="trend-section-label !text-[var(--text-primary)] !font-semibold">
+                    SSI
+                  </span>
+                </div>
+              </td>
+              {days.map((d) => {
+                const daySsiMin = getDaySsiTotal(d);
+                const isSel = d.date === selectedDate;
+                return (
+                  <td
+                    key={`ssi-head-${d.date}`}
+                    className={`py-2 px-1 text-center font-mono text-xs font-medium text-[var(--text-secondary)] border-l border-[var(--border-table-grid)] ${
+                      isSel ? 'bg-[var(--accent-column)]' : ''
+                    }`}
+                  >
+                    {daySsiMin > 0 ? `${daySsiMin}m` : ''}
+                  </td>
+                );
+              })}
+              <td className="py-2 px-4 text-right font-mono text-xs font-semibold border-l border-[var(--border-subtle)] bg-[var(--bg-celkem)] text-[var(--text-primary)]">
+                {totalWeekSsiMin > 0 ? formatMinutesToHours(totalWeekSsiMin) : ''}
+              </td>
+            </tr>
+
+            {showSsi &&
+              ssiZonesConfig.map((zone) => {
+                const ssiId = zone.id as SsiZoneId;
+                const weekSsiZoneMin = days.reduce(
+                  (s, d) => s + (Number(d.ssiZones?.[ssiId]) || 0),
+                  0
+                );
+                const customHrLabel = getZoneHrLabel(
+                  zone.id,
+                  hrZones,
+                  zone.hrRangeLabel
+                );
+                const zoneTooltipDesc = zone.description.replace(
+                  /\([^)]*TF\)/,
+                  `(${customHrLabel})`
+                );
+
+                return (
+                  <tr
+                    key={`ssi-${ssiId}`}
+                    className="border-b border-[var(--border-table-grid)] hover:bg-[var(--bg-hover)] animate-collapse-in"
+                  >
+                    <td
+                      onMouseEnter={(e) =>
+                        showHoverTooltip(
+                          e,
+                          `SSI · ${zone.label} — ${zone.name}`,
+                          zoneTooltipDesc
+                        )
+                      }
+                      onMouseLeave={hideHoverTooltip}
+                      title={`SSI · ${zone.label} — ${zone.name}: ${zoneTooltipDesc}`}
+                      className="py-1.5 px-4 sticky left-0 z-10 bg-[var(--bg-panel)] cursor-help min-w-[164px]"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md w-10 text-center shrink-0 ${zone.badgeClass}`}
+                        >
+                          {zone.label}
+                        </span>
+                        <span className="text-[13px] font-medium text-[var(--text-secondary)] whitespace-nowrap">
+                          {zone.shortDesc}
+                        </span>
+                      </div>
+                    </td>
+                    {days.map((d) => {
+                      const val = Number(d.ssiZones?.[ssiId]) || 0;
+                      const isSel = d.date === selectedDate;
+                      return (
+                        <td
+                          key={`ssi-${ssiId}-${d.date}`}
+                          className={`p-0.5 text-center border-l border-[var(--border-table-grid)] ${
+                            isSel ? 'bg-[var(--accent-column)]' : ''
+                          }`}
+                        >
+                          <input
+                            type="number"
+                            min={0}
+                            value={val === 0 ? '' : val}
+                            onChange={(e) =>
+                              onUpdateSsiZone(
+                                d.date,
+                                ssiId,
+                                Math.max(0, Number(e.target.value) || 0)
+                              )
+                            }
+                            className={`w-12 py-1 text-center font-mono text-[13px] rounded-md bg-transparent hover:bg-[var(--bg-input-hover)] focus:bg-[var(--bg-card)] focus:shadow-[var(--glow-focus)] focus:outline-none ${
+                              val > 0
+                                ? 'font-semibold text-[var(--text-primary)]'
+                                : 'font-normal text-[var(--text-primary)]'
+                            }`}
+                          />
+                        </td>
+                      );
+                    })}
+                    <td className="py-1.5 px-4 text-right font-mono text-xs font-semibold border-l border-[var(--border-subtle)] bg-[var(--bg-celkem)] text-[var(--text-primary)]">
+                      {weekSsiZoneMin > 0 ? `${weekSsiZoneMin}m` : ''}
+                    </td>
+                  </tr>
+                );
+              })}
+
+            {/* SEKCE 7: VN (VYSTŘELENÉ NÁBOJE) */}
+            <tr
+              onClick={() => setShowVn((prev) => !prev)}
+              className="border-b border-[var(--border-table-grid)] bg-[var(--bg-section-row)] hover:bg-[var(--bg-hover)] cursor-pointer select-none"
+            >
+              <td
+                onMouseEnter={(e) =>
+                  showHoverTooltip(
+                    e,
+                    'VN — Vystřelené náboje',
+                    'Celkový počet vystřelených nábojů rozdělený podle zatížení (klid, I1+I2, I3, I4+I5).'
+                  )
+                }
+                onMouseLeave={hideHoverTooltip}
+                className="py-2 px-4 sticky left-0 z-10 bg-[var(--bg-panel)]"
+              >
+                <div className="flex items-center gap-2">
+                  <svg
+                    className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform ${
+                      showVn ? 'rotate-0' : '-rotate-90'
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                  <span className="trend-section-label !text-[var(--text-primary)] !font-semibold">
+                    VN
+                  </span>
+                </div>
+              </td>
+              {days.map((d) => {
+                const dayVn = getDayVnTotal(d);
+                const isSel = d.date === selectedDate;
+                return (
+                  <td
+                    key={`vn-head-${d.date}`}
+                    className={`py-2 px-1 text-center font-mono text-xs font-medium text-[var(--text-secondary)] border-l border-[var(--border-table-grid)] ${
+                      isSel ? 'bg-[var(--accent-column)]' : ''
+                    }`}
+                  >
+                    {dayVn > 0 ? dayVn : ''}
+                  </td>
+                );
+              })}
+              <td className="py-2 px-4 text-right font-mono text-xs font-semibold border-l border-[var(--border-subtle)] bg-[var(--bg-celkem)] text-[var(--text-primary)]">
+                {totalWeekVnShots > 0 ? totalWeekVnShots : ''}
+              </td>
+            </tr>
+
+            {showVn &&
+              VN_CATEGORIES.map((cat) => {
+                const weekCatTotal = days.reduce(
+                  (s, d) => s + (Number(d.vnShots?.[cat.id]) || 0),
+                  0
+                );
+
+                return (
+                  <tr
+                    key={`vn-${cat.id}`}
+                    className="border-b border-[var(--border-table-grid)] hover:bg-[var(--bg-hover)] animate-collapse-in"
+                  >
+                    <td
+                      onMouseEnter={(e) =>
+                        showHoverTooltip(
+                          e,
+                          `VN · ${cat.name}`,
+                          cat.description
+                        )
+                      }
+                      onMouseLeave={hideHoverTooltip}
+                      title={`VN · ${cat.name}: ${cat.description}`}
+                      className="py-1.5 px-4 sticky left-0 z-10 bg-[var(--bg-panel)] cursor-help min-w-[164px]"
+                    >
+                      <div className="flex items-center gap-3">
+                        <span
+                          className={`font-mono text-[11px] font-semibold px-2 py-0.5 rounded-md min-w-[48px] text-center shrink-0 ${cat.badgeClass}`}
+                        >
+                          {cat.label}
+                        </span>
+                        <span className="text-[13px] font-medium text-[var(--text-secondary)] whitespace-nowrap">
+                          {cat.shortDesc}
+                        </span>
+                      </div>
+                    </td>
+                    {days.map((d) => {
+                      const val = Number(d.vnShots?.[cat.id]) || 0;
+                      const isSel = d.date === selectedDate;
+                      return (
+                        <td
+                          key={`vn-${cat.id}-${d.date}`}
+                          className={`p-0.5 text-center border-l border-[var(--border-table-grid)] ${
+                            isSel ? 'bg-[var(--accent-column)]' : ''
+                          }`}
+                        >
+                          <input
+                            type="number"
+                            min={0}
+                            value={val === 0 ? '' : val}
+                            onChange={(e) =>
+                              onUpdateVnShots(
+                                d.date,
+                                cat.id,
+                                Math.max(0, Number(e.target.value) || 0)
+                              )
+                            }
+                            className={`w-12 py-1 text-center font-mono text-[13px] rounded-md bg-transparent hover:bg-[var(--bg-input-hover)] focus:bg-[var(--bg-card)] focus:shadow-[var(--glow-focus)] focus:outline-none ${
+                              val > 0
+                                ? 'font-semibold text-[var(--text-primary)]'
+                                : 'font-normal text-[var(--text-primary)]'
+                            }`}
+                          />
+                        </td>
+                      );
+                    })}
+                    <td className="py-1.5 px-4 text-right font-mono text-xs font-semibold border-l border-[var(--border-subtle)] bg-[var(--bg-celkem)] text-[var(--text-primary)]">
+                      {weekCatTotal > 0 ? weekCatTotal : ''}
+                    </td>
+                  </tr>
+                );
+              })}
+
+            {/* SEKCE 8: NT (NÁCVIK TECHNIKY V MINUTÁCH) */}
+            <tr className="border-b-0 bg-[var(--bg-section-row)] hover:bg-[var(--bg-hover)]">
+              <td
+                onMouseEnter={(e) =>
+                  showHoverTooltip(
+                    e,
+                    'NT — Nácvik techniky',
+                    'Nácvik běžecké, lyžařské nebo střelecké techniky (v minutách).'
+                  )
+                }
+                onMouseLeave={hideHoverTooltip}
+                title="NT — Nácvik techniky (v minutách)"
+                className="py-2 px-4 text-[13px] font-semibold text-[var(--text-primary)] sticky left-0 z-10 bg-[var(--bg-panel)] cursor-help"
+              >
+                <div className="flex items-center gap-2">
+                  <span className="trend-section-label !text-[var(--text-primary)] !font-semibold">
+                    NT
+                  </span>
+                  <span className="text-[11px] font-normal text-[var(--text-muted)]">
+                    (min)
+                  </span>
+                </div>
+              </td>
+              {days.map((d) => {
+                const val = Number(d.ntValue) || 0;
+                const isSel = d.date === selectedDate;
+                return (
+                  <td
+                    key={`nt-${d.date}`}
+                    className={`p-0.5 text-center border-l border-[var(--border-table-grid)] ${
+                      isSel ? 'bg-[var(--accent-column)]' : ''
+                    }`}
+                  >
+                    <input
+                      type="number"
+                      min={0}
+                      value={val === 0 ? '' : val}
+                      onChange={(e) =>
+                        onUpdateNtValue(
+                          d.date,
+                          Math.max(0, Number(e.target.value) || 0)
+                        )
+                      }
+                      className={`w-12 py-1 text-center font-mono text-[13px] rounded-md bg-transparent hover:bg-[var(--bg-input-hover)] focus:bg-[var(--bg-card)] focus:shadow-[var(--glow-focus)] focus:outline-none ${
+                        val > 0
+                          ? 'font-semibold text-[var(--text-primary)]'
+                          : 'font-normal text-[var(--text-primary)]'
+                      }`}
+                    />
+                  </td>
+                );
+              })}
+              <td className="py-2 px-4 text-right font-mono text-xs font-semibold border-l border-[var(--border-subtle)] bg-[var(--bg-celkem)] text-[var(--text-primary)]">
+                {totalWeekNt > 0 ? `${totalWeekNt}m` : ''}
+              </td>
+            </tr>
           </tbody>
         </table>
       </div>

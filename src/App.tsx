@@ -15,6 +15,9 @@ import {
   toIsoDate,
 } from './components/CalendarPicker';
 import {
+  createEmptyDryShooting,
+  createEmptySsiMap,
+  createEmptyVnMap,
   createEmptyZoneMap,
   getWeekTotalLoadMinutes,
 } from './config/trainingConfig';
@@ -27,6 +30,8 @@ import {
   SportConfig,
   SportId,
   SporttesterActivity,
+  SsiZoneId,
+  VnCategoryId,
 } from './types/training';
 import {
   addAthleteByEmail,
@@ -89,6 +94,10 @@ function createCleanDayRecord(d: Date, sportsList: SportConfig[]): DayRecord {
     indicators: { dz: false, jz: 0, sick: false, race: false },
     regeneration: { activeMinutes: 0, passiveMinutes: 0 },
     sportsZones,
+    dryShooting: createEmptyDryShooting(),
+    ssiZones: createEmptySsiMap(),
+    vnShots: createEmptyVnMap(),
+    ntValue: 0,
     activities: [],
   };
 }
@@ -411,6 +420,10 @@ export function App() {
             indicators: { ...base.indicators, ...(saved.indicators || {}) },
             regeneration: { ...base.regeneration, ...(saved.regeneration || {}) },
             sportsZones: { ...base.sportsZones, ...(saved.sportsZones || {}) },
+            dryShooting: { ...createEmptyDryShooting(), ...(saved.dryShooting || {}) },
+            ssiZones: { ...createEmptySsiMap(), ...(saved.ssiZones || {}) },
+            vnShots: { ...createEmptyVnMap(), ...(saved.vnShots || {}) },
+            ntValue: Number(saved.ntValue) || 0,
             activities: Array.isArray(saved.activities) ? saved.activities : [],
           }
         : base
@@ -535,6 +548,58 @@ export function App() {
         },
       };
     });
+  };
+
+  const handleUpdateDryShooting = (
+    date: string,
+    field: 'proneMinutes' | 'standingMinutes',
+    minutes: number
+  ) => {
+    updateDay(date, (d) => ({
+      ...d,
+      dryShooting: {
+        ...createEmptyDryShooting(),
+        ...(d.dryShooting || {}),
+        [field]: minutes,
+      },
+    }));
+  };
+
+  const handleUpdateSsiZone = (
+    date: string,
+    zoneId: SsiZoneId,
+    minutes: number
+  ) => {
+    updateDay(date, (d) => ({
+      ...d,
+      ssiZones: {
+        ...createEmptySsiMap(),
+        ...(d.ssiZones || {}),
+        [zoneId]: minutes,
+      },
+    }));
+  };
+
+  const handleUpdateVnShots = (
+    date: string,
+    categoryId: VnCategoryId,
+    shots: number
+  ) => {
+    updateDay(date, (d) => ({
+      ...d,
+      vnShots: {
+        ...createEmptyVnMap(),
+        ...(d.vnShots || {}),
+        [categoryId]: shots,
+      },
+    }));
+  };
+
+  const handleUpdateNtValue = (date: string, value: number) => {
+    updateDay(date, (d) => ({
+      ...d,
+      ntValue: value,
+    }));
   };
 
   const handleAddSport = (name: string, shortName: string) => {
@@ -704,6 +769,10 @@ export function App() {
                   onUpdateIndicator={handleUpdateIndicator}
                   onUpdateRegeneration={handleUpdateRegeneration}
                   onUpdateSportZone={handleUpdateSportZone}
+                  onUpdateDryShooting={handleUpdateDryShooting}
+                  onUpdateSsiZone={handleUpdateSsiZone}
+                  onUpdateVnShots={handleUpdateVnShots}
+                  onUpdateNtValue={handleUpdateNtValue}
                 />
               </div>
             )}

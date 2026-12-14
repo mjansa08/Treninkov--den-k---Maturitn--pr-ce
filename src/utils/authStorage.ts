@@ -381,7 +381,9 @@ export function loadDiaryForOwner(ownerEmail: string | null): {
     if (savedSports) {
       const parsed = JSON.parse(savedSports);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        sports = parsed;
+        const existingIds = new Set(parsed.map((s: SportConfig) => s.id));
+        const missingDefaults = INITIAL_SPORTS.filter((s) => !existingIds.has(s.id));
+        sports = [...parsed, ...missingDefaults];
       }
     }
   } catch {}

@@ -94,6 +94,17 @@ export interface SporttesterActivity {
 
 export type ZoneMinutesMap = Record<IntensityZoneId, number>;
 
+export type SsiZoneId = 'I1' | 'I2' | 'I3' | 'I4' | 'I5';
+export type VnCategoryId = 'klid' | 'i1i2' | 'i3' | 'i4i5';
+
+export interface DryShootingValues {
+  proneMinutes: number; // Ležka (min)
+  standingMinutes: number; // Stojka (min)
+}
+
+export type SsiZoneMap = Record<SsiZoneId, number>;
+export type VnShotsMap = Record<VnCategoryId, number>;
+
 export type ShootingPosition = 'L' | 'S';
 export type ShootingIntensity = 'KLID' | IntensityZoneId;
 
@@ -121,6 +132,10 @@ export interface DayRecord {
   indicators: GeneralIndicatorValues;
   regeneration: RegenerationValues;
   sportsZones: Record<SportId, ZoneMinutesMap>;
+  dryShooting?: DryShootingValues;
+  ssiZones?: SsiZoneMap;
+  vnShots?: VnShotsMap;
+  ntValue?: number;
   activities: SporttesterActivity[];
 }
 
